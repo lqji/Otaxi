@@ -1,0 +1,22 @@
+@page "/god-view"
+
+<PageTitle>God View Map</PageTitle>
+
+<h1>God View Map</h1>
+<p>Real-time view of all drivers in the fleet.</p>
+
+<div class="map-container" style="height: 600px; width: 100%; background-color: #e5e5e5; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+    <div style="text-align: center;">
+        <span class="oi oi-map-marker" aria-hidden="true" style="font-size: 48px; color: #007bff;"></span>
+        <h3 style="margin-top: 16px;">Map Initialization Pending</h3>
+        <p>Waiting for Google Maps API and Supabase Realtime telemetry.</p>
+    </div>
+</div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        // Subscribe to driver_profiles changes via Supabase Realtime
+        // Update markers dynamically
+    }
+}

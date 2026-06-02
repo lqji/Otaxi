@@ -1,0 +1,101 @@
+@page "/"
+@inject Supabase.Client SupabaseClient
+
+<PageTitle>Admin Control Tower</PageTitle>
+
+<RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" class="rz-mb-4">Control Tower Dashboard</RadzenText>
+
+<div class="row rz-mb-6">
+    <div class="col-md-4">
+        <RadzenCard class="rz-shadow-3 rz-p-4" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white;">
+            <RadzenText TextStyle="TextStyle.Subtitle1" TagName="TagName.H3" style="color: rgba(255,255,255,0.8);">Active Drivers</RadzenText>
+            <RadzenText TextStyle="TextStyle.H2" TagName="TagName.H2" class="rz-mt-2" style="color: white; font-weight: bold;">24</RadzenText>
+        </RadzenCard>
+    </div>
+    <div class="col-md-4">
+        <RadzenCard class="rz-shadow-3 rz-p-4" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white;">
+            <RadzenText TextStyle="TextStyle.Subtitle1" TagName="TagName.H3" style="color: rgba(255,255,255,0.8);">Today's Revenue</RadzenText>
+            <RadzenText TextStyle="TextStyle.H2" TagName="TagName.H2" class="rz-mt-2" style="color: white; font-weight: bold;">$4,250.00</RadzenText>
+        </RadzenCard>
+    </div>
+    <div class="col-md-4">
+        <RadzenCard class="rz-shadow-3 rz-p-4" style="background: linear-gradient(135deg, #cb2d3e 0%, #ef473a 100%); color: white;">
+            <RadzenText TextStyle="TextStyle.Subtitle1" TagName="TagName.H3" style="color: rgba(255,255,255,0.8);">SLA Breaches</RadzenText>
+            <RadzenText TextStyle="TextStyle.H2" TagName="TagName.H2" class="rz-mt-2" style="color: white; font-weight: bold;">2</RadzenText>
+        </RadzenCard>
+    </div>
+</div>
+
+<div class="row rz-mb-6">
+    <div class="col-md-12">
+        <RadzenCard class="rz-shadow-3">
+            <RadzenText TextStyle="TextStyle.H6" TagName="TagName.H3">Revenue Trend (Last 7 Days)</RadzenText>
+            <RadzenChart>
+                <RadzenLineSeries Smooth="true" Data="@revenueData" CategoryProperty="Date" Title="Revenue" LineType="LineType.Solid" ValueProperty="Amount">
+                    <RadzenMarkers MarkerType="MarkerType.Circle" />
+                </RadzenLineSeries>
+                <RadzenCategoryAxis Padding="20" FormatString="{0:MMM dd}" />
+                <RadzenValueAxis Formatter="@FormatAsUSD">
+                    <RadzenGridLines Visible="true" />
+                </RadzenValueAxis>
+            </RadzenChart>
+        </RadzenCard>
+    </div>
+</div>
+
+<RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" class="rz-mt-6 rz-mb-4">Recent Delivery Exceptions</RadzenText>
+<RadzenDataGrid Data="@exceptions" TItem="ExceptionTask" AllowFiltering="true" AllowSorting="true" AllowPaging="true" PageSize="5">
+    <Columns>
+        <RadzenDataGridColumn TItem="ExceptionTask" Property="TaskId" Title="Task ID" Width="150px" />
+        <RadzenDataGridColumn TItem="ExceptionTask" Property="DriverName" Title="Driver" />
+        <RadzenDataGridColumn TItem="ExceptionTask" Property="Status" Title="Status" />
+        <RadzenDataGridColumn TItem="ExceptionTask" Property="RiskLevel" Title="SLA Risk">
+            <Template Context="task">
+                @if (task.RiskLevel == "Critical")
+                {
+                    <RadzenBadge BadgeStyle="BadgeStyle.Danger" Text="@task.RiskLevel" />
+                }
+                else
+                {
+                    <RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="@task.RiskLevel" />
+                }
+            </Template>
+        </RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>
+
+@code {
+    class RevenueItem
+    {
+        public DateTime Date { get; set; }
+        public double Amount { get; set; }
+    }
+
+    class ExceptionTask
+    {
+        public string TaskId { get; set; } = "";
+        public string DriverName { get; set; } = "";
+        public string Status { get; set; } = "";
+        public string RiskLevel { get; set; } = "";
+    }
+
+    RevenueItem[] revenueData = new RevenueItem[] {
+        new RevenueItem { Date = DateTime.Now.AddDays(-6), Amount = 3100 },
+        new RevenueItem { Date = DateTime.Now.AddDays(-5), Amount = 3500 },
+        new RevenueItem { Date = DateTime.Now.AddDays(-4), Amount = 2800 },
+        new RevenueItem { Date = DateTime.Now.AddDays(-3), Amount = 3900 },
+        new RevenueItem { Date = DateTime.Now.AddDays(-2), Amount = 4100 },
+        new RevenueItem { Date = DateTime.Now.AddDays(-1), Amount = 3800 },
+        new RevenueItem { Date = DateTime.Now, Amount = 4250 },
+    };
+
+    ExceptionTask[] exceptions = new ExceptionTask[] {
+        new ExceptionTask { TaskId = "DEL-9921", DriverName = "Ahmed S.", Status = "Delayed (Traffic)", RiskLevel = "Critical" },
+        new ExceptionTask { TaskId = "DEL-9942", DriverName = "Ali R.", Status = "Vehicle Breakdown", RiskLevel = "High" }
+    };
+
+    string FormatAsUSD(object value)
+    {
+        return ((double)value).ToString("C0");
+    }
+}
